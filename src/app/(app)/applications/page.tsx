@@ -1,0 +1,46 @@
+import Link from "next/link";
+import { KanbanBoard } from "@/components/kanban-board";
+import { EmptyState, PageHeader, btnPrimary } from "@/components/ui";
+import { formatDateOnly, formatDateTimeKst } from "@/lib/dates";
+import { listApplications } from "@/lib/queries";
+
+export const dynamic = "force-dynamic";
+
+export default async function ApplicationsPage() {
+  const rows = await listApplications();
+  const items = rows.map((row) => ({
+    id: row.id,
+    companyName: row.companyName,
+    positionTitle: row.positionTitle,
+    status: row.status,
+    deadlineLabel: formatDateOnly(row.deadlineAt),
+    interviewLabel: formatDateTimeKst(row.interviewAt),
+  }));
+
+  return (
+    <>
+      <PageHeader
+        title="지원 관리"
+        description="상태별로 지원 현황을 보고, 카드에서 바로 상태를 바꿀 수 있습니다."
+        actions={
+          <Link href="/applications/new" className={btnPrimary}>
+            지원 추가
+          </Link>
+        }
+      />
+      {items.length === 0 ? (
+        <EmptyState
+          title="아직 등록된 지원 기록이 없습니다."
+          description="관심 있는 기업이나 지원 예정인 회사를 추가해보세요."
+          action={
+            <Link href="/applications/new" className={btnPrimary}>
+              지원 추가
+            </Link>
+          }
+        />
+      ) : (
+        <KanbanBoard items={items} />
+      )}
+    </>
+  );
+}

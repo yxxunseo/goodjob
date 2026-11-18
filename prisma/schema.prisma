@@ -1,0 +1,212 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Profile {
+  id           String   @id @default(cuid())
+  displayName  String?
+  desiredRoles String[]
+  introduction String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  skills       ProfileSkill[]
+}
+
+model Skill {
+  id        String   @id @default(cuid())
+  name      String
+  key       String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  profiles    ProfileSkill[]
+  projects    ProjectSkill[]
+  experiences ExperienceSkill[]
+}
+
+model ProfileSkill {
+  profileId String
+  skillId   String
+  createdAt DateTime @default(now())
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  skill     Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, skillId])
+}
+
+model JobPosting {
+  id             String   @id @default(cuid())
+  source         String
+  externalId     String
+  companyName    String
+  title          String
+  employmentType String?
+  location       String?
+  description    String?
+  requirements   String?
+  postedAt       DateTime?
+  deadlineAt     DateTime?
+  sourceUrl      String
+  fetchedAt      DateTime
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  applications   Application[]
+
+  @@unique([source, externalId])
+}
+
+enum ApplicationStatus {
+  INTERESTED
+  PLANNED
+  APPLIED
+  DOCUMENT_PASSED
+  INTERVIEW
+  OFFER
+  REJECTED
+  WITHDRAWN
+}
+
+model Application {
+  id                String            @id @default(cuid())
+  jobPostingId      String?
+  jobPosting        JobPosting?       @relation(fields: [jobPostingId], references: [id], onDelete: SetNull)
+  companyName       String
+  positionTitle     String
+  status            ApplicationStatus @default(INTERESTED)
+  appliedAt         DateTime?         @db.Date
+  deadlineAt        DateTime?         @db.Date
+  interviewAt       DateTime?
+  interviewLocation String?
+  memo              String?
+  resultNote        String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  questions         ApplicationQuestion[]
+  files             UploadedFile[]
+
+  @@index([status])
+}
+
+model ApplicationQuestion {
+  id            String       @id @default(cuid())
+  applicationId String?
+  application   Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  title         String?
+  questionText  String
+  maxChars      Int?
+  orderIndex    Int          @default(0)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  answer        Answer?
+
+  @@index([applicationId])
+}
+
+model Answer {
+  id         String              @id @default(cuid())
+  questionId String              @unique
+  question   ApplicationQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  content    String
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+}
+
+enum FileCategory {
+  RESUME
+  COVER_LETTER
+  PORTFOLIO
+  OTHER
+}
+
+model UploadedFile {
+  id            String       @id @default(cuid())
+  applicationId String
+  application   Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  originalName  String
+  storageKey    String       @unique
+  mimeType      String
+  sizeBytes     Int
+  category      FileCategory @default(OTHER)
+  uploadedAt    DateTime     @default(now())
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([applicationId])
+}
+
+model Project {
+  id           String   @id @default(cuid())
+  title        String
+  summary      String?
+  description  String?
+  role         String?
+  contribution String?
+  achievements String?
+  startedAt    DateTime? @db.Date
+  endedAt      DateTime? @db.Date
+  isOngoing    Boolean  @default(false)
+  githubUrl    String?
+  demoUrl      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  skills       ProjectSkill[]
+}
+
+model ProjectSkill {
+  projectId String
+  skillId   String
+  createdAt DateTime @default(now())
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  skill     Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, skillId])
+}
+
+enum ExperienceCategory {
+  INTERNSHIP
+  CLUB
+  COMPETITION
+  EDUCATION
+  OTHER
+}
+
+model Experience {
+  id           String             @id @default(cuid())
+  title        String
+  organization String?
+  category     ExperienceCategory @default(OTHER)
+  description  String?
+  achievements String?
+  startedAt    DateTime?          @db.Date
+  endedAt      DateTime?          @db.Date
+  isOngoing    Boolean            @default(false)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  skills       ExperienceSkill[]
+}
+
+model ExperienceSkill {
+  experienceId String
+  skillId      String
+  createdAt    DateTime   @default(now())
+  experience   Experience @relation(fields: [experienceId], references: [id], onDelete: Cascade)
+  skill        Skill      @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([experienceId, skillId])
+}
+
+model Certification {
+  id           String    @id @default(cuid())
+  name         String
+  issuer       String?
+  acquiredAt   DateTime? @db.Date
+  expiresAt    DateTime? @db.Date
+  credentialId String?
+  note         String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
