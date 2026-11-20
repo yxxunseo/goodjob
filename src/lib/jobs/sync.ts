@@ -21,5 +21,5 @@ export async function syncJobPostings() {
     else created += 1;
   }
 
-  return { provider: provider.displayName, isSample: provider.isSample, fetched: postings.length, created, updated, fetchedAt };
+  return { provider: provider.displayName, fetched: postings.length, created, updated, fetchedAt };
 }

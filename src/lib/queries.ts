@@ -134,3 +134,7 @@ export async function getDashboard(now: Date = new Date()) {
     recent,
   };
 }
+
+export async function getJob(id: string) {
+  return db.jobPosting.findUnique({ where: { id } });
+}

@@ -21,7 +21,7 @@ export default async function ApplicationsPage() {
     <>
       <PageHeader
         title="지원 관리"
-        description="상태별로 지원 현황을 보고, 카드에서 바로 상태를 바꿀 수 있습니다."
+        description="상태별 칸으로 지원 현황을 한눈에 보고, 카드를 다른 칸으로 옮겨 상태를 바꿀 수 있습니다."
         actions={
           <Link href="/applications/new" className={btnPrimary}>
             지원 추가

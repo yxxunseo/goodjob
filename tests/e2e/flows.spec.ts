@@ -63,21 +63,50 @@ test("포트폴리오 프로젝트를 추가하고 기술 태그로 검색한다
   await shot(page, "portfolio-search");
 });
 
-test("지원 기록을 만들고 칸반에서 상태를 바꾼다", async ({ page }) => {
-  await createApplication(page, "가나다테크", "백엔드 개발");
-  await expect(page.getByRole("heading", { name: "가나다테크" })).toBeVisible();
+test("지원 기록을 만들고 키보드로 카드를 옮겨 상태를 바꾼다", async ({ page }) => {
+  const company = `가나다테크 ${test.info().project.name}`;
+  await createApplication(page, company, "백엔드 개발");
+  await expect(page.getByRole("heading", { name: company })).toBeVisible();
 
   await page.goto("/applications");
-  const card = page.locator("article, li, div").filter({ hasText: "가나다테크" }).filter({ hasText: "백엔드 개발" }).last();
-  await card.getByRole("combobox").selectOption("APPLIED");
+  const handle = page.getByRole("button", { name: `${company} 카드 옮기기` });
+  const appliedColumn = page.locator('section[aria-labelledby="column-APPLIED"]');
+  await handle.focus();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator('section[data-status="APPLIED"]')).toHaveClass(/ring-indigo-300/);
+  await page.keyboard.press("Space");
   await expect(page.getByText("상태를 변경했습니다")).toBeVisible();
+  await expect(appliedColumn.locator("article").filter({ hasText: company })).toBeVisible();
+  await expect(page.getByRole("button", { name: `${company} 카드 옮기기` })).toBeFocused();
+
   await page.reload();
-  await expect(card.getByRole("combobox")).toHaveValue("APPLIED");
+  await expect(page.locator('section[aria-labelledby="column-APPLIED"] article').filter({ hasText: company })).toBeVisible();
   await shot(page, "applications-kanban");
 
   await page.goto("/");
-  await expect(page.getByText("가나다테크").first()).toBeVisible();
+  await expect(page.getByText(company).first()).toBeVisible();
   await shot(page, "dashboard");
+});
+
+test("지원 카드를 끌어 다른 칸에 놓으면 상태가 바뀐다", async ({ page }, testInfo) => {
+  const company = `사차카드랩 ${testInfo.project.name}`;
+  await createApplication(page, company, "데이터 엔지니어");
+
+  await page.goto("/applications");
+  const source =
+    testInfo.project.name === "mobile"
+      ? page.getByRole("button", { name: `${company} 카드 옮기기` })
+      : page.locator("article").filter({ hasText: company });
+  const appliedColumn = page.locator('section[aria-labelledby="column-APPLIED"]');
+  await source.dragTo(appliedColumn);
+  await expect(page.getByText("상태를 변경했습니다")).toBeVisible();
+  await expect(appliedColumn.locator("article").filter({ hasText: company })).toBeVisible();
+
+  await page.reload();
+  await expect(page.locator('section[aria-labelledby="column-APPLIED"] article').filter({ hasText: company })).toBeVisible();
+  await shot(page, "applications-drag");
 });
 
 test("문항을 추가하고 글자 수 제한을 넘기면 저장을 막는다", async ({ page }) => {
@@ -120,13 +149,35 @@ test("지원 파일 업로드: 정상 PDF는 성공, 이름만 PDF인 파일과 
   await shot(page, "application-files");
 });
 
-test("채용공고 샘플 동기화 후 지원 기록 추가로 기업명이 채워진다", async ({ page }) => {
-  await page.goto("/jobs");
-  await page.getByRole("button", { name: "공고 동기화" }).click();
-  await expect(page.getByText("(샘플)").first()).toBeVisible();
-  await page.getByText("(샘플)").first().click();
-  await page.getByRole("link", { name: "지원 기록 추가" }).first().click();
-  await expect(page).toHaveURL(/\/applications\/new\?jobId=/);
-  await expect(page.getByLabel("기업명")).toHaveValue(/샘플|\(샘플\)/);
-  await shot(page, "jobs-prefill");
+test("공고를 붙여넣으면 마감, 제출 서류, 유의 사항이 자동으로 정리된다", async ({ page }) => {
+  const posting = [
+    "[모집분야] 백엔드 개발자 (경력 3년 이상)",
+    "[지원자격]",
+    "- Java, Spring 기반 백엔드 개발 경험 3년 이상",
+    "[우대사항]",
+    "- Kubernetes 운영 경험",
+    "[제출서류]",
+    "- 이력서 (양식 자유)",
+    "- 경력기술서",
+    "[접수기간] 2026.11.01(월) ~ 2026.12.05(토) 18:00까지",
+    "[유의사항]",
+    "- 허위 기재 시 합격이 취소될 수 있습니다.",
+  ].join("\n");
+
+  await page.goto("/jobs/new");
+  await page.getByLabel("기업명 *").fill("바사아핀테크");
+  await page.getByLabel("모집 분야 *").fill("백엔드 개발자");
+  await page.getByLabel("공고 내용 *").fill(posting);
+  await page.getByRole("button", { name: "정리해서 저장" }).click();
+
+  await expect(page).toHaveURL(/\/jobs\/[^/]+$/);
+  await expect(page.getByText("개발·IT").first()).toBeVisible();
+  await expect(page.getByText(/마감 .*D-\d+/)).toBeVisible();
+  await expect(page.getByText("경력기술서", { exact: true })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "허위 기재 시 합격이 취소될 수 있습니다." })).toBeVisible();
+  await shot(page, "job-detail-parsed");
+
+  await page.getByRole("link", { name: "지원 기록 만들기" }).click();
+  await expect(page.getByLabel("기업명 *")).toHaveValue("바사아핀테크");
+  await expect(page.getByLabel("마감일")).toHaveValue("2026-12-05");
 });

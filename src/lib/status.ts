@@ -11,13 +11,13 @@ export const STATUS_LABEL: Record<string, string> = {
 
 export const STATUS_TONE: Record<string, string> = {
   INTERESTED: "bg-slate-100 text-slate-700",
-  PLANNED: "bg-sky-100 text-sky-800",
-  APPLIED: "bg-indigo-100 text-indigo-800",
-  DOCUMENT_PASSED: "bg-violet-100 text-violet-800",
-  INTERVIEW: "bg-amber-100 text-amber-900",
+  PLANNED: "bg-slate-100 text-slate-700",
+  APPLIED: "bg-indigo-50 text-indigo-700",
+  DOCUMENT_PASSED: "bg-indigo-50 text-indigo-700",
+  INTERVIEW: "bg-indigo-600 text-white",
   OFFER: "bg-emerald-100 text-emerald-800",
-  REJECTED: "bg-rose-100 text-rose-800",
-  WITHDRAWN: "bg-zinc-200 text-zinc-700",
+  REJECTED: "bg-rose-50 text-rose-700",
+  WITHDRAWN: "bg-slate-100 text-slate-500",
 };
 
 export const STATUS_ORDER = Object.keys(STATUS_LABEL);

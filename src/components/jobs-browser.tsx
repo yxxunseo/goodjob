@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Badge, EmptyState, btnPrimary, btnSecondary, cardCls, inputCls } from "@/components/ui";
+import { EmptyState, btnPrimary, btnSecondary, cardCls, inputCls } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { api, errorMessage } from "@/lib/client-api";
 import { formatDateTimeKst } from "@/lib/dates";
@@ -28,10 +28,9 @@ type Props = {
   items: JobItem[];
   lastSync: Date | null;
   providerName: string;
-  isSample: boolean;
 };
 
-export function JobsBrowser({ items, lastSync, providerName, isSample }: Props) {
+export function JobsBrowser({ items, lastSync, providerName }: Props) {
   const router = useRouter();
   const push = useToast();
   const [query, setQuery] = useState("");
@@ -77,16 +76,10 @@ export function JobsBrowser({ items, lastSync, providerName, isSample }: Props) 
         </button>
       </div>
 
-      {isSample ? (
-        <p role="note" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          현재 샘플 데이터를 표시하고 있습니다. 샘플 공고는 실제 기업·채용 정보가 아니며 원문 링크가 없습니다.
-        </p>
-      ) : null}
-
       {items.length === 0 ? (
         <EmptyState
           title="저장된 공고가 없습니다."
-          description="공고 동기화 버튼을 눌러 공고를 불러오세요. 샘플 모드에서는 데모 공고 3건이 저장됩니다."
+          description="공고를 직접 붙여넣거나, 공고 동기화로 가져올 수 있습니다."
         />
       ) : (
         <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:items-start md:gap-4">
@@ -117,7 +110,6 @@ export function JobsBrowser({ items, lastSync, providerName, isSample }: Props) 
                       >
                         <div className="flex items-center gap-2">
                           <span className="min-w-0 truncate text-sm font-medium text-slate-500">{job.companyName}</span>
-                          {job.source === "sample" ? <Badge className="shrink-0 bg-slate-200 text-slate-700">샘플</Badge> : null}
                         </div>
                         <p className="mt-1 font-semibold text-slate-900">{job.title}</p>
                         <p className="mt-2 flex flex-wrap gap-x-3 text-xs text-slate-500">
@@ -179,6 +171,9 @@ export function JobsBrowser({ items, lastSync, providerName, isSample }: Props) 
                       원문 없음
                     </span>
                   )}
+                  <Link href={`/jobs/${selected.id}`} className={btnSecondary}>
+                    자격·서류·유의 사항 보기
+                  </Link>
                   <Link href={`/applications/new?jobId=${selected.id}`} className={btnPrimary}>
                     지원 기록 추가
                   </Link>

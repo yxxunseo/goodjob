@@ -6,7 +6,6 @@ import { JobProviderError, type JobProvider } from "@/lib/jobs/provider";
 export const work24Provider: JobProvider = {
   source: "work24",
   displayName: "고용24 (공식 API)",
-  isSample: false,
   async fetchPostings() {
     if (process.env.JOB_SYNC_ENABLED !== "true" || !process.env.JOB_API_KEY) {
       throw new JobProviderError(

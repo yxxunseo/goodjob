@@ -156,3 +156,10 @@ export const fileCategorySchema = z.enum(FILE_CATEGORIES).default("OTHER");
 export function countChars(value: string) {
   return [...value].length;
 }
+
+export const manualPostingSchema = z.object({
+  companyName: z.string().trim().min(1, "기업명을 입력해주세요.").max(100),
+  title: z.string().trim().min(1, "모집 분야를 입력해주세요.").max(200),
+  sourceText: z.string().trim().min(20, "공고 내용을 20자 이상 붙여넣어 주세요.").max(20000),
+  sourceUrl: httpUrl,
+});

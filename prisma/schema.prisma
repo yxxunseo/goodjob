@@ -47,7 +47,11 @@ model JobPosting {
   employmentType String?
   location       String?
   description    String?
+  category       String?
   requirements   String?
+  preferred      String?
+  requiredDocs   String?
+  cautions       String?
   postedAt       DateTime?
   deadlineAt     DateTime?
   sourceUrl      String

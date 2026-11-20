@@ -9,7 +9,7 @@ export async function GET() {
     return ok({
       items,
       lastSync: lastSync?.fetchedAt ?? null,
-      provider: { source: provider.source, displayName: provider.displayName, isSample: provider.isSample },
+      provider: { source: provider.source, displayName: provider.displayName },
     });
   } catch (error) {
     return handleRouteError(error, "GET /api/jobs");

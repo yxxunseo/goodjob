@@ -32,7 +32,7 @@ export default defineConfig({
     env: {
       DATABASE_URL: TEST_DATABASE_URL,
       FILE_UPLOAD_DIR: "./private_uploads_test",
-      JOB_PROVIDER: "sample",
+      JOB_PROVIDER: "work24",
       JOB_SYNC_ENABLED: "false",
       MAX_UPLOAD_MB: "10",
     },

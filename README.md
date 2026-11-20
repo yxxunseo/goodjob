@@ -27,9 +27,8 @@ docker compose up -d
 # 3. 의존성 설치 (peer dependency 충돌로 --legacy-peer-deps 필요)
 npm install --legacy-peer-deps
 
-# 4. 마이그레이션 적용과 샘플 데이터 입력
+# 4. 마이그레이션 적용
 npx prisma migrate dev
-npm run db:seed
 
 # 5. 개발 서버 실행 후 http://127.0.0.1:3000 접속
 npm run dev
@@ -40,7 +39,7 @@ npm run dev
 | 변수 | 기본값 | 설명 |
 |---|---|---|
 | `DATABASE_URL` | `postgresql://…@127.0.0.1:5433/goodjob` | 개발 DB 연결 문자열 |
-| `JOB_PROVIDER` | `sample` | `sample`이면 내장 샘플 공고 사용. `work24`는 아직 미구현 |
+| `JOB_PROVIDER` | `work24` | 공고 공급처. 현재 `work24`만 지원하며 아직 미구현 상태 |
 | `JOB_SYNC_ENABLED` | `false` | 공고 자동 동기화 여부 |
 | `FILE_STORAGE_DRIVER` | `local` | 현재 `local`만 지원 |
 | `FILE_UPLOAD_DIR` | `./private_uploads` | 업로드 파일 저장 경로. `public/` 밖에 있어 웹에서 직접 접근되지 않음 |
@@ -48,7 +47,7 @@ npm run dev
 
 ## 채용공고 데이터
 
-- 현재는 **샘플 모드**로 동작합니다. 공고 화면과 지원 기록 연동이 샘플 데이터로 검증되며, 샘플 공고에는 `(샘플)` 표시가 붙습니다.
+- 샘플 데이터는 포함하지 않습니다. 공고는 직접 붙여넣거나, 고용24 연동 후 동기화로 가져옵니다.
 - 고용24(Work24) 실데이터 연동은 **미구현(차단 상태)** 입니다. `src/lib/jobs/work24.ts`는 `NOT_CONFIGURED` 또는 `NOT_IMPLEMENTED` 오류만 내며 네트워크 호출을 하지 않습니다.
 - 연동을 진행하려면 필요한 것: 고용24 Open API의 공식 엔드포인트 명세, 발급받은 API 키, 그리고 `.env`의 `JOB_PROVIDER=work24` 설정. 명세가 확인되기 전에는 엔드포인트를 임의로 추정해 구현하지 않습니다.
 

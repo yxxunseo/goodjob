@@ -1,4 +1,3 @@
-import { sampleProvider } from "@/lib/jobs/sample";
 import { work24Provider } from "@/lib/jobs/work24";
 
 export type NormalizedJob = {
@@ -17,7 +16,6 @@ export type NormalizedJob = {
 export interface JobProvider {
   source: string;
   displayName: string;
-  isSample: boolean;
   fetchPostings(): Promise<NormalizedJob[]>;
 }
 
@@ -31,8 +29,7 @@ export class JobProviderError extends Error {
 }
 
 export function getJobProvider(): JobProvider {
-  const name = process.env.JOB_PROVIDER ?? "sample";
-  if (name === "sample") return sampleProvider;
+  const name = process.env.JOB_PROVIDER ?? "work24";
   if (name === "work24") return work24Provider;
   throw new JobProviderError("NOT_CONFIGURED", `알 수 없는 JOB_PROVIDER 값입니다: ${name}`);
 }
