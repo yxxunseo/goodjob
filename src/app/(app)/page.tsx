@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CountUp } from "@/components/count-up";
 import { Badge, EmptyState, PageHeader, btnPrimary, btnSecondary, cardCls } from "@/components/ui";
 import { dDayLabel, formatDateTimeKst } from "@/lib/dates";
 import { getDashboard } from "@/lib/queries";
@@ -50,7 +51,9 @@ export default async function DashboardPage() {
           {kpiItems.map((item) => (
             <div key={item.label} className={`${cardCls} p-4`}>
               <p className="text-xs font-medium text-slate-500">{item.label}</p>
-              <p className="mt-1 text-2xl font-bold text-slate-900">{item.value}</p>
+              <p className="mt-1 text-2xl font-bold text-slate-900">
+                <CountUp value={item.value} />
+              </p>
             </div>
           ))}
         </div>

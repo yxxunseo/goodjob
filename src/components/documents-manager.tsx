@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Badge, EmptyState, FieldError, btnGhost, btnPrimary, btnSecondary, cardCls, inputCls, labelCls } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { ApiError, api, errorMessage } from "@/lib/client-api";
+import { openDialog } from "@/lib/motion";
 
 export type QuestionItem = {
   id: string;
@@ -200,7 +201,7 @@ function QuestionForm({
   const [discardOpen, setDiscardOpen] = useState(false);
 
   useEffect(() => {
-    ref.current?.showModal();
+    if (ref.current) openDialog(ref.current);
   }, []);
 
   const dirty = JSON.stringify(form) !== JSON.stringify(initialValues);
