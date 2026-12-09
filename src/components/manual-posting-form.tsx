@@ -6,13 +6,15 @@ import { FieldError, btnPrimary, cardCls, inputCls, labelCls } from "@/component
 import { useToast } from "@/components/toast";
 import { ApiError, api, errorMessage } from "@/lib/client-api";
 
-export function ManualPostingForm() {
+type Initial = { id: string; companyName: string; title: string; sourceUrl: string; sourceText: string };
+
+export function ManualPostingForm({ initial }: { initial?: Initial }) {
   const router = useRouter();
   const push = useToast();
-  const [companyName, setCompanyName] = useState("");
-  const [title, setTitle] = useState("");
-  const [sourceUrl, setSourceUrl] = useState("");
-  const [sourceText, setSourceText] = useState("");
+  const [companyName, setCompanyName] = useState(initial?.companyName ?? "");
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [sourceUrl, setSourceUrl] = useState(initial?.sourceUrl ?? "");
+  const [sourceText, setSourceText] = useState(initial?.sourceText ?? "");
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
 
@@ -21,12 +23,13 @@ export function ManualPostingForm() {
     setBusy(true);
     setErrors({});
     try {
-      const created = await api<{ id: string }>("/api/jobs/manual", {
-        method: "POST",
+      const saved = await api<{ id: string }>(initial ? `/api/jobs/${initial.id}` : "/api/jobs/manual", {
+        method: initial ? "PATCH" : "POST",
         body: { companyName, title, sourceUrl, sourceText },
       });
-      push("공고를 정리해 저장했습니다.");
-      router.push(`/jobs/${created.id}`);
+      push(initial ? "공고를 다시 정리해 저장했습니다." : "공고를 정리해 저장했습니다.");
+      router.push(`/jobs/${saved.id}`);
+      router.refresh();
     } catch (error) {
       if (error instanceof ApiError && error.fields) setErrors(error.fields);
       push(errorMessage(error), "error");
