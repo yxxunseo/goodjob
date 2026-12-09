@@ -16,6 +16,7 @@ import { useGSAP } from "@gsap/react";
 import { useToast } from "@/components/toast";
 import { Badge, cardCls } from "@/components/ui";
 import { api, errorMessage } from "@/lib/client-api";
+import { prefersReducedMotion } from "@/lib/motion";
 import { STATUS_LABEL, STATUS_ORDER, STATUS_TONE } from "@/lib/status";
 
 gsap.registerPlugin(useGSAP);
@@ -24,9 +25,6 @@ const EDGE_PX = 64;
 const SCROLL_STEP_PX = 14;
 const DRAG_THRESHOLD_PX = 5;
 
-function prefersReducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 function statusAt(x: number, y: number) {
   return document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-status]")?.dataset.status ?? null;

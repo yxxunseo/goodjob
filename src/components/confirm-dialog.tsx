@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { btnDanger, btnSecondary } from "@/components/ui";
+import { openDialog } from "@/lib/motion";
 
 type Props = {
   open: boolean;
@@ -19,7 +20,7 @@ export function ConfirmDialog({ open, title, description, confirmLabel = "삭제
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) openDialog(dialog);
     if (!open && dialog.open) dialog.close();
   }, [open]);
 

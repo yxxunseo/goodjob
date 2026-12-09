@@ -9,6 +9,7 @@ import { useToast } from "@/components/toast";
 import { EmptyState, FieldError, PageHeader, btnGhost, btnPrimary, btnSecondary, cardCls, inputCls, labelCls } from "@/components/ui";
 import { ApiError, api, errorMessage } from "@/lib/client-api";
 import { dateOnlyKey, formatDateOnly } from "@/lib/dates";
+import { openDialog } from "@/lib/motion";
 import { EXPERIENCE_CATEGORY_LABEL } from "@/lib/status";
 
 export type PortfolioTab = "projects" | "experiences" | "certifications";
@@ -205,7 +206,7 @@ export function PortfolioManager({ tab, query, projects, experiences, certificat
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (editing && !dialog.open) dialog.showModal();
+    if (editing && !dialog.open) openDialog(dialog);
     if (!editing && dialog.open) dialog.close();
   }, [editing]);
 
