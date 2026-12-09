@@ -1,85 +1,59 @@
-# 취업 준비 관리 (1차 MVP)
+# GoodJob
 
-단일 사용자용 취업 준비 통합 관리 웹입니다. 채용공고, 지원 현황, 문항·답변, 첨부 서류, 포트폴리오를 한곳에서 관리합니다.
+취업 준비에 필요한 정보를 한곳에서 관리하는 웹 서비스입니다.
 
-> **주의: 로컬 전용입니다.** 로그인이 없으므로 외부에 공개 배포하지 마세요. `127.0.0.1`에서만 실행하는 것을 전제로 합니다.
+채용공고, 지원 현황, 자기소개서, 제출 서류, 포트폴리오가 메모장과 스프레드시트, 여러 폴더에 흩어져 있으면 마감일을 놓치거나 같은 내용을 여러 번 찾게 됩니다. GoodJob은 이 정보들을 지원 기록 하나를 중심으로 묶어 관리합니다.
+
+> 현재 개발 중이며, 지인 대상 베타 운영을 준비하고 있습니다.
+
+## 할 수 있는 일
+
+**지원 현황을 한눈에 보기**
+지원한 회사를 관심, 지원 예정, 서류 제출, 면접 진행, 최종 합격 같은 단계별 칸반 보드로 봅니다. 카드를 다른 칸으로 끌어 놓으면 단계가 바뀝니다.
+
+**채용공고 정리**
+채용 사이트의 공고 본문을 복사해 붙여넣으면 지원 자격, 우대 사항, 제출 서류, 마감일, 유의 사항을 나눠서 정리해 줍니다. 정리된 공고에서 바로 지원 기록을 만들 수 있습니다.
+
+**마감과 면접 일정 챙기기**
+대시보드에서 14일 안에 마감되는 공고와 다가오는 면접 일정을 D-day와 함께 보여 줍니다.
+
+**자기소개서 관리**
+문항별 답변을 작성하고 글자 수 제한을 확인합니다. 작성한 문항은 지원 기록과 연결해 둘 수 있습니다.
+
+**제출 서류 보관**
+지원 기록마다 이력서와 포트폴리오 파일(PDF, DOCX, HWP, HWPX)을 올려 두고 내려받을 수 있습니다.
+
+**포트폴리오 정리**
+프로젝트, 경험·활동, 자격증을 기록하고 기술 태그로 검색합니다. 예를 들어 "Docker"로 검색하면 Docker를 쓴 프로젝트와 경험만 모아 볼 수 있습니다.
 
 ## 기술 스택
 
-- Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4
-- PostgreSQL 16 (Docker), Prisma 7
-- Zod 4 (입력 검증), Vitest (단위 테스트), Playwright (E2E)
+Next.js 16, React 19, TypeScript, Tailwind CSS, PostgreSQL, Prisma
 
-## 사전 준비
+## 로컬에서 실행하기
 
-- Node.js 20 이상, Docker
-- 다른 프로젝트 컨테이너와 포트가 겹치지 않도록 이 프로젝트 DB는 `127.0.0.1:5433`을 사용합니다.
-
-## 설치와 실행
+Node.js 20 이상과 Docker가 필요합니다.
 
 ```bash
-# 1. 환경 변수 준비 (기본값으로 로컬 실행 가능)
+git clone https://github.com/yxxunseo/goodjob.git
+cd goodjob
 cp .env.example .env
-
-# 2. PostgreSQL 기동
 docker compose up -d
-
-# 3. 의존성 설치 (peer dependency 충돌로 --legacy-peer-deps 필요)
 npm install --legacy-peer-deps
-
-# 4. 마이그레이션 적용
 npx prisma migrate dev
-
-# 5. 개발 서버 실행 후 http://127.0.0.1:3000 접속
 npm run dev
 ```
 
-## 환경 변수
+브라우저에서 http://127.0.0.1:3000 에 접속합니다.
 
-| 변수 | 기본값 | 설명 |
-|---|---|---|
-| `DATABASE_URL` | `postgresql://…@127.0.0.1:5433/goodjob` | 개발 DB 연결 문자열 |
-| `JOB_PROVIDER` | `work24` | 공고 공급처. 현재 `work24`만 지원하며 아직 미구현 상태 |
-| `JOB_SYNC_ENABLED` | `false` | 공고 자동 동기화 여부 |
-| `FILE_STORAGE_DRIVER` | `local` | 현재 `local`만 지원 |
-| `FILE_UPLOAD_DIR` | `./private_uploads` | 업로드 파일 저장 경로. `public/` 밖에 있어 웹에서 직접 접근되지 않음 |
-| `MAX_UPLOAD_MB` | `10` | 파일 업로드 최대 크기 |
+현재 버전은 로그인 기능이 없는 개인용이므로 본인 컴퓨터에서만 실행해 주세요. 개발 환경과 테스트 방법은 [개발 문서](docs/DEVELOPMENT.md)에 정리했습니다.
 
-## 채용공고 데이터
+## 앞으로의 계획
 
-- 샘플 데이터는 포함하지 않습니다. 공고는 직접 붙여넣거나, 고용24 연동 후 동기화로 가져옵니다.
-- 고용24(Work24) 실데이터 연동은 **미구현(차단 상태)** 입니다. `src/lib/jobs/work24.ts`는 `NOT_CONFIGURED` 또는 `NOT_IMPLEMENTED` 오류만 내며 네트워크 호출을 하지 않습니다.
-- 연동을 진행하려면 필요한 것: 고용24 Open API의 공식 엔드포인트 명세, 발급받은 API 키, 그리고 `.env`의 `JOB_PROVIDER=work24` 설정. 명세가 확인되기 전에는 엔드포인트를 임의로 추정해 구현하지 않습니다.
+- 로그인(Google, GitHub, 이메일)과 계정별 데이터 분리
+- 베타 배포 후 사용자 피드백 반영
+- 공식 채용정보 API 연동
 
-## 파일 저장
+## 문의
 
-- 허용 형식: PDF, DOCX, HWP, HWPX, 최대 10MB
-- 확장자만 보지 않고 파일 시그니처(매직 바이트)를 검사합니다. 이름만 `.pdf`인 파일은 거부됩니다.
-- 저장 파일명은 UUID로 바꾸고, 다운로드는 `Content-Disposition: attachment`와 `nosniff`로 응답합니다.
-
-## 테스트
-
-```bash
-npm test            # 단위 테스트 (Vitest, goodjob_test DB 사용)
-npm run test:e2e    # E2E (Playwright, 데스크톱 1280px / 모바일 390px)
-```
-
-- E2E는 `goodjob_test` DB를 실행 전에 비우므로 **개발 DB(`goodjob`)를 사용하지 않습니다.**
-- 실행 중 생성되는 스크린샷은 `test-results/screenshots/`에 저장됩니다.
-- 테스트 DB는 한 번 생성해 두어야 합니다: `DATABASE_URL`을 `goodjob_test`로 바꾸어 `npx prisma migrate deploy`를 실행합니다.
-
-## 주요 화면
-
-| 경로 | 내용 |
-|---|---|
-| `/` | 대시보드: 상태별 현황, 14일 이내 마감, 예정된 면접 |
-| `/jobs` | 채용공고 목록, 공고에서 지원 기록 추가 |
-| `/applications` | 칸반 보드, 카드에서 상태 변경 |
-| `/applications/[id]` | 지원 정보, 문항과 답변(글자 수 제한), 첨부 파일 |
-| `/documents` | 지원서 보관함 (파일 목록) |
-| `/portfolio` | 프로젝트, 경험·활동, 자격증 관리와 기술 태그 검색 |
-| `/profile` | 기본 프로필, 희망 직무, 보유 기술 |
-
-## 범위 밖 (1차 MVP에서 하지 않음)
-
-로그인과 회원가입, 웹 스크래핑, AI 기능, 북마크, 고급 필터, URL 자동 가져오기, Gmail과 캘린더 연동.
+버그나 제안은 [Issues](https://github.com/yxxunseo/goodjob/issues)에 남겨 주세요.
