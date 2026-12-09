@@ -136,5 +136,5 @@ export async function getDashboard(now: Date = new Date()) {
 }
 
 export async function getJob(id: string) {
-  return db.jobPosting.findUnique({ where: { id } });
+  return db.jobPosting.findUnique({ where: { id }, include: { _count: { select: { applications: true } } } });
 }

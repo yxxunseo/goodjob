@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JobDeleteButton } from "@/components/job-delete-button";
 import { Badge, PageHeader, btnPrimary, btnSecondary, cardCls } from "@/components/ui";
 import { dDayLabel, formatDateTimeKst } from "@/lib/dates";
 import { getJob } from "@/lib/queries";
@@ -46,6 +47,12 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
             <Link href={`/applications/new?jobId=${job.id}`} className={btnPrimary}>
               지원 기록 만들기
             </Link>
+            {job.source === "manual" ? (
+              <Link href={`/jobs/${job.id}/edit`} className={btnSecondary}>
+                수정
+              </Link>
+            ) : null}
+            <JobDeleteButton id={job.id} linkedApplications={job._count.applications} />
             <Link href="/jobs" className={btnSecondary}>
               공고 목록
             </Link>

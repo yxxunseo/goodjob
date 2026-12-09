@@ -111,6 +111,20 @@ function classify(text: string) {
   return best;
 }
 
+export function postingFields(raw: string) {
+  const parsed = parsePosting(raw);
+  return {
+    description: raw,
+    category: parsed.category,
+    employmentType: parsed.employmentType,
+    requirements: parsed.requirements.join("\n") || null,
+    preferred: parsed.preferred.join("\n") || null,
+    requiredDocs: parsed.requiredDocs.join("\n") || null,
+    cautions: parsed.cautions.join("\n") || null,
+    deadlineAt: parsed.deadlineAt,
+  };
+}
+
 export function parsePosting(raw: string, options: { now?: Date } = {}): ParsedPosting {
   const now = options.now ?? new Date();
   const lines = raw.split(/\r?\n/).map((l) => l.trimEnd());

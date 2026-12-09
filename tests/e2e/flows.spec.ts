@@ -150,6 +150,7 @@ test("지원 파일 업로드: 정상 PDF는 성공, 이름만 PDF인 파일과 
 });
 
 test("공고를 붙여넣으면 마감, 제출 서류, 유의 사항이 자동으로 정리된다", async ({ page }) => {
+  const deadline = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date(Date.now() + 30 * 86_400_000));
   const posting = [
     "[모집분야] 백엔드 개발자 (경력 3년 이상)",
     "[지원자격]",
@@ -159,7 +160,7 @@ test("공고를 붙여넣으면 마감, 제출 서류, 유의 사항이 자동�
     "[제출서류]",
     "- 이력서 (양식 자유)",
     "- 경력기술서",
-    "[접수기간] 2026.11.01(월) ~ 2026.12.05(토) 18:00까지",
+    `[접수기간] 2026.11.01 ~ ${deadline.replaceAll("-", ".")} 18:00까지`,
     "[유의사항]",
     "- 허위 기재 시 합격이 취소될 수 있습니다.",
   ].join("\n");
@@ -179,5 +180,29 @@ test("공고를 붙여넣으면 마감, 제출 서류, 유의 사항이 자동�
 
   await page.getByRole("link", { name: "지원 기록 만들기" }).click();
   await expect(page.getByLabel("기업명 *")).toHaveValue("바사아핀테크");
-  await expect(page.getByLabel("마감일")).toHaveValue("2026-12-05");
+  await expect(page.getByLabel("마감일")).toHaveValue(deadline);
+});
+
+test("붙여넣은 공고를 수정하면 다시 정리되고, 삭제하면 목록에서 사라진다", async ({ page }) => {
+  const company = `자차카랩스 ${test.info().project.name}`;
+  await page.goto("/jobs/new");
+  await page.getByLabel("기업명 *").fill(company);
+  await page.getByLabel("모집 분야 *").fill("데이터 분석가");
+  await page.getByLabel("공고 내용 *").fill(["[제출서류]", "- 이력서", "[유의사항]", "- 중복 지원 불가"].join("\n"));
+  await page.getByRole("button", { name: "정리해서 저장" }).click();
+  await expect(page).toHaveURL(/\/jobs\/[^/]+$/);
+
+  await page.getByRole("link", { name: "수정" }).click();
+  await expect(page.getByLabel("기업명 *")).toHaveValue(company);
+  await page.getByLabel("공고 내용 *").fill(["[제출서류]", "- 이력서", "- 포트폴리오", "[유의사항]", "- 중복 지원 불가"].join("\n"));
+  await page.getByRole("button", { name: "정리해서 저장" }).click();
+  await expect(page).toHaveURL(/\/jobs\/[^/]+$/);
+  await expect(page.getByRole("listitem").filter({ hasText: /^포트폴리오$/ })).toBeVisible();
+
+  await page.getByRole("button", { name: "삭제" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("삭제한 공고는 되돌릴 수 없습니다.")).toBeVisible();
+  await dialog.getByRole("button", { name: "삭제" }).click();
+  await expect(page).toHaveURL(/\/jobs$/);
+  await expect(page.getByText(company)).toHaveCount(0);
 });
