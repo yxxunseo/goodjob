@@ -1,0 +1,48 @@
+name: 버그 신고
+description: 기능이 예상대로 동작하지 않을 때
+title: "[버그] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 어떤 문제인가요?
+      description: 무엇이 잘못됐는지 한두 문장으로 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 방법
+      description: 문제가 생기기까지 한 일을 순서대로 적어 주세요.
+      placeholder: |
+        1. 지원 관리 화면으로 이동
+        2. 카드를 '서류 제출' 칸으로 끌어 놓음
+        3. 오류 알림이 뜸
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대한 동작
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: 사용 환경
+      multiple: true
+      options:
+        - PC 브라우저
+        - 모바일 브라우저
+        - 태블릿
+  - type: input
+    id: browser
+    attributes:
+      label: 브라우저와 버전
+      placeholder: 예) Chrome 142, Safari iOS 19
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 스크린샷이나 오류 메시지
+      description: 개인정보(이름, 연락처, 지원 내용)가 보이지 않게 가려 주세요.
