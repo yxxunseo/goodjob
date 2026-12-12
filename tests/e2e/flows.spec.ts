@@ -206,3 +206,59 @@ test("붙여넣은 공고를 수정하면 다시 정리되고, 삭제하면 목�
   await expect(page).toHaveURL(/\/jobs$/);
   await expect(page.getByText(company)).toHaveCount(0);
 });
+
+test("답변을 저장하지 않고 다른 화면으로 가려 하면 확인을 받는다", async ({ page }) => {
+  await createApplication(page, `이탈경고 ${test.info().project.name}`, "백엔드");
+  await page.getByRole("button", { name: "문항 추가" }).first().click();
+  await page.getByLabel("문항 내용").fill("성장 과정을 적어주세요.");
+  await page.locator("form").filter({ hasText: "문항 내용" }).getByRole("button", { name: "문항 추가" }).click();
+  await expect(page.getByText("성장 과정을 적어주세요.")).toBeVisible();
+  const detailUrl = page.url();
+
+  async function clickNav(name: string) {
+    if (test.info().project.name === "mobile") await page.getByRole("button", { name: "메뉴 열기" }).click();
+    await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name }).locator("visible=true").click();
+  }
+
+  const answer = page.getByRole("textbox", { name: "답변" }).first();
+  await answer.fill("아직 저장하지 않은 답변");
+
+  const messages: string[] = [];
+  page.once("dialog", (dialog) => {
+    messages.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await clickNav("대시보드");
+  await expect.poll(() => messages).toEqual(["저장하지 않은 내용이 있습니다. 이 화면을 떠날까요?"]);
+  await expect(page).toHaveURL(detailUrl);
+  await expect(answer).toHaveValue("아직 저장하지 않은 답변");
+
+  const beforeUnload: string[] = [];
+  page.once("dialog", (dialog) => {
+    beforeUnload.push(dialog.type());
+    void dialog.dismiss();
+  });
+  await page.close({ runBeforeUnload: true });
+  await expect.poll(() => beforeUnload).toEqual(["beforeunload"]);
+});
+
+test("저장한 뒤에는 경고 없이 다른 화면으로 이동한다", async ({ page }) => {
+  await createApplication(page, `저장후이동 ${test.info().project.name}`, "백엔드");
+  await page.getByRole("button", { name: "문항 추가" }).first().click();
+  await page.getByLabel("문항 내용").fill("입사 후 포부를 적어주세요.");
+  await page.locator("form").filter({ hasText: "문항 내용" }).getByRole("button", { name: "문항 추가" }).click();
+  await page.getByRole("textbox", { name: "답변" }).first().fill("저장할 답변");
+  await page.getByRole("button", { name: "답변 저장" }).click();
+  await expect(page.getByText("답변을 저장했습니다.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "답변 저장" })).toBeDisabled();
+
+  let dialogs = 0;
+  page.on("dialog", (dialog) => {
+    dialogs += 1;
+    void dialog.dismiss();
+  });
+  if (test.info().project.name === "mobile") await page.getByRole("button", { name: "메뉴 열기" }).click();
+  await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "대시보드" }).locator("visible=true").click();
+  await expect(page).toHaveURL(/\/$/);
+  expect(dialogs).toBe(0);
+});
