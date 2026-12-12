@@ -17,15 +17,15 @@ export function dedupeTags(names: string[]) {
   return [...seen.entries()].map(([key, name]) => ({ key, name }));
 }
 
-export async function upsertSkills(names: string[], tx: Prisma.TransactionClient | typeof db = db) {
+export async function upsertSkills(userId: string, names: string[], tx: Prisma.TransactionClient | typeof db = db) {
   const tags = dedupeTags(names);
   const skills = [];
   for (const tag of tags) {
     skills.push(
       await tx.skill.upsert({
-        where: { key: tag.key },
+        where: { userId_key: { userId, key: tag.key } },
         update: {},
-        create: { key: tag.key, name: tag.name },
+        create: { userId, key: tag.key, name: tag.name },
       }),
     );
   }

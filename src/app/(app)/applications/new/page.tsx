@@ -2,13 +2,15 @@ import { ApplicationForm } from "@/components/application-form";
 import { PageHeader } from "@/components/ui";
 import { db } from "@/lib/db";
 import { dateOnlyKey } from "@/lib/dates";
+import { requireUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewApplicationPage({ searchParams }: { searchParams: Promise<{ jobId?: string }> }) {
   const { jobId } = await searchParams;
+  const user = await requireUser();
   const job = jobId
-    ? await db.jobPosting.findUnique({ where: { id: jobId }, select: { id: true, companyName: true, title: true, deadlineAt: true } })
+    ? await db.jobPosting.findUnique({ where: { id: jobId, userId: user.id }, select: { id: true, companyName: true, title: true, deadlineAt: true } })
     : null;
 
   return (

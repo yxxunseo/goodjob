@@ -1,11 +1,13 @@
 import { DocumentsManager } from "@/components/documents-manager";
 import { PageHeader } from "@/components/ui";
 import { listApplications, listQuestions } from "@/lib/queries";
+import { requireUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 export default async function DocumentsPage() {
-  const [questions, applications] = await Promise.all([listQuestions(), listApplications()]);
+  const user = await requireUser();
+  const [questions, applications] = await Promise.all([listQuestions(user.id), listApplications(user.id)]);
 
   return (
     <>

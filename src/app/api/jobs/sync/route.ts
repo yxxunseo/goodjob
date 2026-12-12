@@ -1,10 +1,14 @@
 import { fail, handleRouteError, ok } from "@/lib/http";
 import { JobProviderError } from "@/lib/jobs/provider";
 import { syncJobPostings } from "@/lib/jobs/sync";
+import { requireApiUser } from "@/lib/session";
 
 export async function POST() {
+  const user = await requireApiUser();
+  if ("response" in user) return user.response;
+  const { userId } = user;
   try {
-    return ok(await syncJobPostings());
+    return ok(await syncJobPostings(userId));
   } catch (error) {
     if (error instanceof JobProviderError) {
       console.error(`[POST /api/jobs/sync] ${error.code}: ${error.message}`);
