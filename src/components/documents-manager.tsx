@@ -7,6 +7,7 @@ import { Badge, EmptyState, FieldError, btnGhost, btnPrimary, btnSecondary, card
 import { useToast } from "@/components/toast";
 import { ApiError, api, errorMessage } from "@/lib/client-api";
 import { openDialog } from "@/lib/motion";
+import { useUnsavedChangesWarning } from "@/lib/unsaved-changes";
 
 export type QuestionItem = {
   id: string;
@@ -205,6 +206,7 @@ function QuestionForm({
   }, []);
 
   const dirty = JSON.stringify(form) !== JSON.stringify(initialValues);
+  useUnsavedChangesWarning(dirty);
   const maxChars = form.maxChars.trim() === "" ? null : Number(form.maxChars);
   const maxCharsValid = maxChars === null || (Number.isInteger(maxChars) && maxChars >= 1 && maxChars <= 10000);
   const answerLength = countChars(form.answer);

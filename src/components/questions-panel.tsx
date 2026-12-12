@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useToast } from "@/components/toast";
 import { EmptyState, FieldError, btnGhost, btnPrimary, btnSecondary, cardCls, inputCls, labelCls } from "@/components/ui";
 import { ApiError, api, errorMessage } from "@/lib/client-api";
+import { useUnsavedChangesWarning } from "@/lib/unsaved-changes";
 import { countChars } from "@/lib/validation";
 
 export type QuestionView = {
@@ -142,6 +143,7 @@ function QuestionItem({ index, question }: { index: number; question: QuestionVi
   const count = countChars(draft);
   const over = max !== null && count > max;
   const dirty = draft !== (question.answer ?? "");
+  useUnsavedChangesWarning(dirty);
 
   async function saveAnswer() {
     setBusy(true);
