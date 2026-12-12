@@ -1,11 +1,13 @@
 import { PageHeader } from "@/components/ui";
 import { ProfileForm } from "@/components/profile-form";
 import { getProfile, listSkills } from "@/lib/queries";
+import { requireUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProfilePage() {
-  const [profile, skills] = await Promise.all([getProfile(), listSkills()]);
+  const user = await requireUser();
+  const [profile, skills] = await Promise.all([getProfile(user.id), listSkills(user.id)]);
 
   return (
     <>

@@ -4,6 +4,7 @@ import { JobDeleteButton } from "@/components/job-delete-button";
 import { Badge, PageHeader, btnPrimary, btnSecondary, cardCls } from "@/components/ui";
 import { dDayLabel, formatDateTimeKst } from "@/lib/dates";
 import { getJob } from "@/lib/queries";
+import { requireUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,8 @@ function Section({ title, items, tone = "default", empty }: { title: string; ite
 
 export default async function JobDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const job = await getJob(id);
+  const user = await requireUser();
+  const job = await getJob(user.id, id);
   if (!job) notFound();
 
   const deadline = job.deadlineAt;

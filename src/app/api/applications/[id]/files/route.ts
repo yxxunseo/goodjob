@@ -9,12 +9,16 @@ import {
 } from "@/lib/files";
 import { getFileStorage } from "@/lib/storage";
 import { fileCategorySchema } from "@/lib/validation";
+import { requireApiUser } from "@/lib/session";
 
 type Ctx = { params: Promise<{ id: string }> };
 
 const MULTIPART_OVERHEAD_BYTES = 64 * 1024;
 
 export async function POST(request: Request, { params }: Ctx) {
+  const user = await requireApiUser();
+  if ("response" in user) return user.response;
+  const { userId } = user;
   try {
     const { id } = await params;
     const maxBytes = maxUploadBytes();
@@ -24,7 +28,7 @@ export async function POST(request: Request, { params }: Ctx) {
       return fail(413, `파일은 ${Math.round(maxBytes / 1024 / 1024)}MB 이하만 업로드할 수 있습니다.`);
     }
 
-    const application = await db.application.findUnique({ where: { id }, select: { id: true } });
+    const application = await db.application.findUnique({ where: { id, userId }, select: { id: true } });
     if (!application) return fail(404, "지원 기록을 찾을 수 없습니다.");
 
     let form: FormData;

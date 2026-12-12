@@ -3,11 +3,13 @@ import { PageHeader, btnPrimary } from "@/components/ui";
 import { JobsBrowser } from "@/components/jobs-browser";
 import { getJobProvider } from "@/lib/jobs/provider";
 import { getLastSync, listJobs } from "@/lib/queries";
+import { requireUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 export default async function JobsPage() {
-  const [items, lastSync] = await Promise.all([listJobs(), getLastSync()]);
+  const user = await requireUser();
+  const [items, lastSync] = await Promise.all([listJobs(user.id), getLastSync(user.id)]);
   const provider = getJobProvider();
 
   return (
