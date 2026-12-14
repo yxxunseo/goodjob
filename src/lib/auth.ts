@@ -18,6 +18,8 @@ export const enabledSocialProviders = Object.keys(socialProviders) as SocialProv
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
+  // 개발 중에는 localhost와 127.0.0.1 어느 주소로 접속해도 로그인되게 한다.
+  trustedOrigins: process.env.NODE_ENV === "development" ? ["http://localhost:3000", "http://127.0.0.1:3000"] : [],
   database: prismaAdapter(db, { provider: "postgresql" }),
   emailAndPassword: {
     enabled: true,
