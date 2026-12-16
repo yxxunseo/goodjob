@@ -4,11 +4,12 @@ import { Badge, EmptyState, PageHeader, btnPrimary, btnSecondary, cardCls } from
 import { dDayLabel, formatDateTimeKst } from "@/lib/dates";
 import { getDashboard } from "@/lib/queries";
 import { STATUS_LABEL, STATUS_ORDER, STATUS_TONE } from "@/lib/status";
+import { requireUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const { kpis, statusCounts, deadlines, interviews, recent } = await getDashboard();
+  const { kpis, statusCounts, deadlines, interviews, recent } = await getDashboard((await requireUser()).id);
 
   if (kpis.total === 0) {
     return (

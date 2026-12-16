@@ -8,12 +8,14 @@ import { maxUploadBytes } from "@/lib/files";
 import { dateOnlyKey, formatDateTimeKst, toKstInputValue } from "@/lib/dates";
 import { getApplication } from "@/lib/queries";
 import { STATUS_LABEL, STATUS_TONE } from "@/lib/status";
+import { requireUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 export default async function ApplicationDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const app = await getApplication(id);
+  const user = await requireUser();
+  const app = await getApplication(user.id, id);
   if (!app) notFound();
 
   const defaults = {

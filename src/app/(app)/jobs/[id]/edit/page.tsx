@@ -2,12 +2,14 @@ import { notFound } from "next/navigation";
 import { ManualPostingForm } from "@/components/manual-posting-form";
 import { PageHeader } from "@/components/ui";
 import { getJob } from "@/lib/queries";
+import { requireUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 export default async function EditJobPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const job = await getJob(id);
+  const user = await requireUser();
+  const job = await getJob(user.id, id);
   if (!job || job.source !== "manual") notFound();
 
   return (

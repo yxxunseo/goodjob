@@ -8,38 +8,46 @@ datasource db {
 }
 
 model Profile {
-  id           String   @id @default(cuid())
+  id           String         @id @default(cuid())
+  userId       String         @unique
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   displayName  String?
   desiredRoles String[]
   introduction String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
   skills       ProfileSkill[]
 }
 
 model Skill {
-  id        String   @id @default(cuid())
-  name      String
-  key       String   @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String            @id @default(cuid())
+  userId      String
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  key         String
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
   profiles    ProfileSkill[]
   projects    ProjectSkill[]
   experiences ExperienceSkill[]
+
+  @@unique([userId, key])
 }
 
 model ProfileSkill {
   profileId String
   skillId   String
   createdAt DateTime @default(now())
-  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  skill     Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  skill     Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
 
   @@id([profileId, skillId])
 }
 
 model JobPosting {
-  id             String   @id @default(cuid())
+  id             String        @id @default(cuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   source         String
   externalId     String
   companyName    String
@@ -56,11 +64,11 @@ model JobPosting {
   deadlineAt     DateTime?
   sourceUrl      String
   fetchedAt      DateTime
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
   applications   Application[]
 
-  @@unique([source, externalId])
+  @@unique([userId, source, externalId])
 }
 
 enum ApplicationStatus {
@@ -75,28 +83,33 @@ enum ApplicationStatus {
 }
 
 model Application {
-  id                String            @id @default(cuid())
+  id                String                @id @default(cuid())
+  userId            String
+  user              User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   jobPostingId      String?
-  jobPosting        JobPosting?       @relation(fields: [jobPostingId], references: [id], onDelete: SetNull)
+  jobPosting        JobPosting?           @relation(fields: [jobPostingId], references: [id], onDelete: SetNull)
   companyName       String
   positionTitle     String
-  status            ApplicationStatus @default(INTERESTED)
-  appliedAt         DateTime?         @db.Date
-  deadlineAt        DateTime?         @db.Date
+  status            ApplicationStatus     @default(INTERESTED)
+  appliedAt         DateTime?             @db.Date
+  deadlineAt        DateTime?             @db.Date
   interviewAt       DateTime?
   interviewLocation String?
   memo              String?
   resultNote        String?
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
   questions         ApplicationQuestion[]
   files             UploadedFile[]
 
   @@index([status])
+  @@index([userId])
 }
 
 model ApplicationQuestion {
   id            String       @id @default(cuid())
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   applicationId String?
   application   Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
   title         String?
@@ -108,6 +121,7 @@ model ApplicationQuestion {
   answer        Answer?
 
   @@index([applicationId])
+  @@index([userId])
 }
 
 model Answer {
@@ -143,29 +157,33 @@ model UploadedFile {
 }
 
 model Project {
-  id           String   @id @default(cuid())
+  id           String         @id @default(cuid())
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   title        String
   summary      String?
   description  String?
   role         String?
   contribution String?
   achievements String?
-  startedAt    DateTime? @db.Date
-  endedAt      DateTime? @db.Date
-  isOngoing    Boolean  @default(false)
+  startedAt    DateTime?      @db.Date
+  endedAt      DateTime?      @db.Date
+  isOngoing    Boolean        @default(false)
   githubUrl    String?
   demoUrl      String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
   skills       ProjectSkill[]
+
+  @@index([userId])
 }
 
 model ProjectSkill {
   projectId String
   skillId   String
   createdAt DateTime @default(now())
-  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  skill     Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  skill     Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
 
   @@id([projectId, skillId])
 }
@@ -180,6 +198,8 @@ enum ExperienceCategory {
 
 model Experience {
   id           String             @id @default(cuid())
+  userId       String
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   title        String
   organization String?
   category     ExperienceCategory @default(OTHER)
@@ -191,6 +211,8 @@ model Experience {
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
   skills       ExperienceSkill[]
+
+  @@index([userId])
 }
 
 model ExperienceSkill {
@@ -205,6 +227,8 @@ model ExperienceSkill {
 
 model Certification {
   id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   name         String
   issuer       String?
   acquiredAt   DateTime? @db.Date
@@ -213,19 +237,29 @@ model Certification {
   note         String?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+
+  @@index([userId])
 }
 
 // 로그인 (Better Auth 기본 테이블)
 model User {
-  id            String    @id
-  name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @default(now()) @updatedAt
-  sessions      Session[]
-  accounts      Account[]
+  id             String                @id
+  name           String
+  email          String                @unique
+  emailVerified  Boolean               @default(false)
+  image          String?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @default(now()) @updatedAt
+  sessions       Session[]
+  accounts       Account[]
+  profile        Profile?
+  skills         Skill[]
+  jobPostings    JobPosting[]
+  applications   Application[]
+  questions      ApplicationQuestion[]
+  projects       Project[]
+  experiences    Experience[]
+  certifications Certification[]
 
   @@map("user")
 }

@@ -3,11 +3,13 @@ import { KanbanBoard } from "@/components/kanban-board";
 import { EmptyState, PageHeader, btnPrimary } from "@/components/ui";
 import { formatDateOnly, formatDateTimeKst } from "@/lib/dates";
 import { listApplications } from "@/lib/queries";
+import { requireUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 export default async function ApplicationsPage() {
-  const rows = await listApplications();
+  const user = await requireUser();
+  const rows = await listApplications(user.id);
   const items = rows.map((row) => ({
     id: row.id,
     companyName: row.companyName,

@@ -3,13 +3,18 @@ import { db } from "@/lib/db";
 import { handleRouteError, ok, parseBody } from "@/lib/http";
 import { postingFields } from "@/lib/posting-parser";
 import { manualPostingSchema } from "@/lib/validation";
+import { requireApiUser } from "@/lib/session";
 
 export async function POST(request: Request) {
+  const user = await requireApiUser();
+  if ("response" in user) return user.response;
+  const { userId } = user;
   const body = await parseBody(request, manualPostingSchema);
   if ("response" in body) return body.response;
   try {
     const created = await db.jobPosting.create({
       data: {
+        userId,
         source: "manual",
         externalId: randomUUID(),
         companyName: body.data.companyName,

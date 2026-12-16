@@ -2,14 +2,18 @@ import { db } from "@/lib/db";
 import { contentDisposition } from "@/lib/files";
 import { fail, handleRouteError } from "@/lib/http";
 import { getFileStorage } from "@/lib/storage";
+import { requireApiUser } from "@/lib/session";
 
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, { params }: Ctx) {
+  const user = await requireApiUser();
+  if ("response" in user) return user.response;
+  const { userId } = user;
   try {
     const { id } = await params;
     const file = await db.uploadedFile.findUnique({
-      where: { id },
+      where: { id, application: { userId } },
       select: { originalName: true, mimeType: true, storageKey: true, sizeBytes: true },
     });
     if (!file) return fail(404, "파일을 찾을 수 없습니다.");
