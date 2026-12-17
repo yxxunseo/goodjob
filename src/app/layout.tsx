@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "취업 준비 관리",
-  description: "개인용 취업 준비 대시보드 (로컬 전용)",
+  description: "취업 준비 통합 관리",
 };
 
 export const viewport: Viewport = {
